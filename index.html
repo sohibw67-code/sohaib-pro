@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sohaib Pro - نظام إدارة الديون</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Dexie.js Database -->
+    <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
+    <style>
+        body { background-color: #0B0F19; color: #F3F4F6; font-family: system-ui, -apple-system, sans-serif; }
+        .glass-card { background: #111827; border: 1px solid #1F2937; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- القائمة الجانبية -->
+    <aside class="w-64 glass-card flex flex-col justify-between p-4 border-l border-gray-800">
+        <div>
+            <div class="flex items-center gap-3 mb-8 px-2">
+                <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xl border border-emerald-500/30">
+                    S
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-white">Sohaib pro</h1>
+                    <p class="text-xs text-gray-400">إدارة الديون والحسابات</p>
+                </div>
+            </div>
+
+            <nav class="space-y-2">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full text-right px-4 py-3 rounded-xl bg-emerald-500/10 text-emerald-400 font-medium text-sm transition block">
+                    الرئيسية
+                </button>
+                <button onclick="switchTab('customers')" id="nav-customers" class="w-full text-right px-4 py-3 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium text-sm transition block">
+                    العملاء
+                </button>
+                <button onclick="switchTab('transactions')" id="nav-transactions" class="w-full text-right px-4 py-3 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium text-sm transition block">
+                    السندات
+                </button>
+                <button onclick="switchTab('backups')" id="nav-backups" class="w-full text-right px-4 py-3 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium text-sm transition block">
+                    النسخ الاحتياطي
+                </button>
+            </nav>
+        </div>
+        <div class="text-xs text-gray-500 text-center py-2 border-t border-gray-800">
+            تخزين محلي مجاني 100%
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 overflow-y-auto p-6">
+        
+        <!-- صفحة الرئيسية -->
+        <section id="tab-dashboard" class="space-y-6">
+            <h2 class="text-2xl font-bold">الرئيسية</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card p-5 rounded-2xl border border-emerald-500/20">
+                    <p class="text-sm text-gray-400 mb-1">إجمالي المستحق (لك)</p>
+                    <h3 id="total-receivable" class="text-2xl font-bold text-emerald-400">0.00 ر.ي</h3>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border border-red-500/20">
+                    <p class="text-sm text-gray-400 mb-1">إجمالي المطلوب (عليك)</p>
+                    <h3 id="total-payable" class="text-2xl font-bold text-red-400">0.00 ر.ي</h3>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border border-blue-500/20">
+                    <p class="text-sm text-gray-400 mb-1">عدد العملاء</p>
+                    <h3 id="total-customers-count" class="text-2xl font-bold text-blue-400">0</h3>
+                </div>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl">
+                <h3 class="font-bold mb-4 text-gray-200">آخر الحركات المسجلة</h3>
+                <div id="recent-transactions-list" class="space-y-3">
+                    <p class="text-gray-500 text-sm">لا توجد عمليات مسجلة حتى الآن.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة العملاء -->
+        <section id="tab-customers" class="space-y-6 hidden">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold">إدارة العملاء</h2>
+                <button onclick="openCustomerModal()" class="bg-emerald-500 hover:bg-emerald-600 text-black font-semibold px-4 py-2 rounded-xl text-sm transition">
+                    + إضافة عميل جديد
+                </button>
+            </div>
+
+            <div id="customers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            </div>
+        </section>
+
+        <!-- صفحة السندات -->
+        <section id="tab-transactions" class="space-y-6 hidden">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold">السندات والعمليات</h2>
+                <button onclick="openTransactionModal()" class="bg-emerald-500 hover:bg-emerald-600 text-black font-semibold px-4 py-2 rounded-xl text-sm transition">
+                    + إضافة سند جديد
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-gray-800/50 text-gray-400 text-xs border-b border-gray-800">
+                            <th class="p-4">العميل</th>
+                            <th class="p-4">النوع</th>
+                            <th class="p-4">المبلغ</th>
+                            <th class="p-4">التاريخ</th>
+                            <th class="p-4">البيان</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-table-body" class="text-sm divide-y divide-gray-800/50">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- صفحة النسخ الاحتياطي -->
+        <section id="tab-backups" class="space-y-6 hidden">
+            <h2 class="text-2xl font-bold">النسخ الاحتياطي واستعادة البيانات</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card p-6 rounded-2xl space-y-4">
+                    <div class="text-emerald-400 font-bold">حفظ نسخة احتياطية</div>
+                    <p class="text-sm text-gray-400">قم بتنزيل نسخة كاملة من بياناتك وسنداتك وحفظها على جهازك.</p>
+                    <button onclick="exportBackup()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-3 rounded-xl transition">
+                        حفظ نسخة احتياطية الآن
+                    </button>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl space-y-4">
+                    <div class="text-orange-400 font-bold">استعادة البيانات</div>
+                    <p class="text-sm text-gray-400">استرجع بياناتك السابقة المسجلة من ملف نسخة احتياطية محلي (.json).</p>
+                    <input type="file" id="import-file" onchange="importBackup(event)" class="hidden" accept=".json">
+                    <button onclick="document.getElementById('import-file').click()" class="w-full bg-orange-500 hover:bg-orange-600 text-black font-bold py-3 rounded-xl transition">
+                        اختيار ملف النسخة الاحتياطية
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة إضافة عميل -->
+    <div id="customer-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="glass-card p-6 rounded-2xl w-full max-w-md space-y-4 border border-gray-700">
+            <h3 class="text-lg font-bold">إضافة عميل جديد</h3>
+            <div>
+                <label class="text-xs text-gray-400 mb-1 block">اسم العميل</label>
+                <input type="text" id="cust-name" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="text-xs text-gray-400 mb-1 block">رقم الهاتف</label>
+                <input type="text" id="cust-phone" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="saveCustomer()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2.5 rounded-xl text-sm transition">حفظ</button>
+                <button onclick="closeModal('customer-modal')" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold py-2.5 rounded-xl text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة سند -->
+    <div id="transaction-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="glass-card p-6 rounded-2xl w-full max-w-md space-y-4 border border-gray-700">
+            <h3 class="text-lg font-bold">إضافة سند جديد</h3>
+            <div>
+                <label class="text-xs text-gray-400 mb-1 block">اختر العميل</label>
+                <select id="trans-customer" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+                <label class="text-xs text-gray-400 mb-1 block">نوع السند</label>
+                <select id="trans-type" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option value="صرف">سند صرف (دين له - عليه مستحق)</option>
+                    <option value="قبض">سند قبض (سداد منه)</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs text-gray-400 mb-1 block">المبلغ (ر.ي)</label>
+                <input type="number" id="trans-amount" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="text-xs text-gray-400 mb-1 block">البيان / ملاحظات</label>
+                <input type="text" id="trans-notes" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="saveTransaction()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2.5 rounded-xl text-sm transition">حفظ السند</button>
+                <button onclick="closeModal('transaction-modal')" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold py-2.5 rounded-xl text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const db = new Dexie('SohaibProDB');
+        db.version(1).stores({
+            customers: '++id, name, phone, balance',
+            transactions: '++id, customer_id, type, amount, date, notes'
+        });
+
+        function switchTab(tabName) {
+            ['dashboard', 'customers', 'transactions', 'backups'].forEach(tab => {
+                document.getElementById(`tab-${tab}`).classList.add('hidden');
+                document.getElementById(`nav-${tab}`).className = "w-full text-right px-4 py-3 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium text-sm transition block";
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).className = "w-full text-right px-4 py-3 rounded-xl bg-emerald-500/10 text-emerald-400 font-medium text-sm transition block";
+            
+            if(tabName === 'dashboard') loadDashboard();
+            if(tabName === 'customers') loadCustomers();
+            if(tabName === 'transactions') loadTransactions();
+        }
+
+        function openCustomerModal() { document.getElementById('customer-modal').classList.remove('hidden'); }
+        function openTransactionModal() { loadCustomerSelectOptions(); document.getElementById('transaction-modal').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        async function saveCustomer() {
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            if(!name) return alert('يرجى إدخال اسم العميل');
+            
+            await db.customers.add({ name, phone, balance: 0 });
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-phone').value = '';
+            closeModal('customer-modal');
+            loadCustomers();
+        }
+
+        async function saveTransaction() {
+            const customer_id = parseInt(document.getElementById('trans-customer').value);
+            const type = document.getElementById('trans-type').value;
+            const amount = parseFloat(document.getElementById('trans-amount').value);
+            const notes = document.getElementById('trans-notes').value;
+
+            if(!customer_id || isNaN(amount)) return alert('يرجى اختيار العميل وإدخال مبلغ صحيح');
+
+            await db.transactions.add({
+                customer_id, type, amount, notes,
+                date: new Date().toLocaleDateString('ar-EG')
+            });
+
+            const cust = await db.customers.get(customer_id);
+            let newBalance = cust.balance || 0;
+            newBalance += (type === 'صرف') ? amount : -amount;
+            await db.customers.update(customer_id, { balance: newBalance });
+
+            document.getElementById('trans-amount').value = '';
+            document.getElementById('trans-notes').value = '';
+            closeModal('transaction-modal');
+            loadTransactions();
+        }
+
+        async function loadCustomers() {
+            const customers = await db.customers.toArray();
+            const grid = document.getElementById('customers-grid');
+            grid.innerHTML = customers.map(c => `
+                <div class="glass-card p-4 rounded-xl space-y-2 relative border border-gray-800">
+                    <div class="font-bold text-lg">${c.name}</div>
+                    <div class="text-xs text-gray-400">${c.phone || 'بدون رقم'}</div>
+                    <div class="pt-2 flex justify-between items-center border-t border-gray-800/80">
+                        <span class="text-xs text-gray-400">الرصيد:</span>
+                        <span class="font-bold ${c.balance > 0 ? 'text-red-400' : 'text-emerald-400'}">${Math.abs(c.balance || 0).toLocaleString()} ر.ي ${c.balance > 0 ? '(عليه)' : '(له)'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadTransactions() {
+            const list = await db.transactions.toArray();
+            const customers = await db.customers.toArray();
+            const custMap = Object.fromEntries(customers.map(c => [c.id, c.name]));
+            
+            const tbody = document.getElementById('transactions-table-body');
+            tbody.innerHTML = list.map(t => `
+                <tr class="hover:bg-gray-800/30">
+                    <td class="p-4 font-medium">${custMap[t.customer_id] || 'عميل محذوف'}</td>
+                    <td class="p-4"><span class="px-2 py-1 rounded-md text-xs font-bold ${t.type === 'صرف' ? 'bg-red-500/10 text-red-400' : 'bg-emerald-500/10 text-emerald-400'}">${t.type}</span></td>
+                    <td class="p-4 font-bold">${t.amount.toLocaleString()} ر.ي</td>
+                    <td class="p-4 text-xs text-gray-400">${t.date}</td>
+                    <td class="p-4 text-xs text-gray-400">${t.notes || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadDashboard() {
+            const customers = await db.customers.toArray();
+            let totalReceivable = 0;
+            let totalPayable = 0;
+
+            customers.forEach(c => {
+                if (c.balance > 0) totalReceivable += c.balance;
+                else if (c.balance < 0) totalPayable += Math.abs(c.balance);
+            });
+
+            document.getElementById('total-receivable').innerText = `${totalReceivable.toLocaleString()} ر.ي`;
+            document.getElementById('total-payable').innerText = `${totalPayable.toLocaleString()} ر.ي`;
+            document.getElementById('total-customers-count').innerText = customers.length;
+        }
+
+        async function loadCustomerSelectOptions() {
+            const customers = await db.customers.toArray();
+            const select = document.getElementById('trans-customer');
+            select.innerHTML = '<option value="">اختر العميل...</option>' + 
+                customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        async function exportBackup() {
+            const data = {
+                customers: await db.customers.toArray(),
+                transactions: await db.transactions.toArray()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `SohaibPro_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        async function importBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    if (data.customers && data.transactions) {
+                        await db.customers.clear();
+                        await db.transactions.clear();
+                        await db.customers.bulkAdd(data.customers);
+                        await db.transactions.bulkAdd(data.transactions);
+                        alert('تمت استعادة البيانات بنجاح!');
+                        loadDashboard();
+                    }
+                } catch(err) {
+                    alert('خطأ في ملف النسخة الاحتياطية.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
