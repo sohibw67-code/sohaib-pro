@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Sohaib Pro - نظام إدارة المحل والديون</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
-        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; }
+        * { box-sizing: border-box; font-family: Tahoma, Arial, system-ui, sans-serif; margin: 0; padding: 0; }
         body { background-color: #f8fafc; color: #1e293b; padding-bottom: 40px; }
         header { background-color: #312e81; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         header h1 { font-size: 1.2rem; font-weight: bold; }
@@ -51,7 +50,7 @@
             <p>نظام إدارة المحل والتسويات المالي (Sohaib Pro)</p>
         </div>
         <div>
-            <span class="status-badge">وضع أوفلاين مستقل (شغال 100%)</span>
+            <span class="status-badge">وضع أوفلاين محلي (بدون VPN)</span>
         </div>
     </header>
 
@@ -176,7 +175,7 @@
             <div class="box">
                 <div class="box-title">استيراد وتصدير البيانات (JSON)</div>
                 <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 15px;">استورد ملف الـ JSON المرفق مباشرة ليتم إضافة كل العملاء والسندات للذاكرة المحلية.</p>
-                <div style="display: flex; gap: 10px;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <button onclick="exportJSONBackup()" class="btn btn-green">تصدير نسخة احتياطية</button>
                     <input type="file" id="importJsonInput" accept=".json" style="display: none;" onchange="importJSONBackup(event)">
                     <button onclick="document.getElementById('importJsonInput').click()" class="btn btn-amber">📥 استيراد نسخة احتياطية (JSON)</button>
@@ -270,110 +269,4 @@
             document.getElementById(`btn-${tabId}`).classList.add('active');
         };
 
-        window.openAddClientModal = () => document.getElementById('addClientModal').classList.add('active');
-        window.closeAddClientModal = () => document.getElementById('addClientModal').classList.remove('active');
-
-        window.handleSaveClient = function(e) {
-            e.preventDefault();
-            const name = document.getElementById('newClientName').value;
-            const phone = document.getElementById('newClientPhone').value;
-            const cId = 'c_' + Date.now();
-            clients[cId] = { name, phone };
-            saveLocalCache();
-            renderAll();
-            closeAddClientModal();
-        };
-
-        window.handleSaveVoucher = function(e) {
-            e.preventDefault();
-            const clientId = document.getElementById('selectedClientId').value;
-            const type = document.getElementById('voucherType').value;
-            const amount = parseFloat(document.getElementById('voucherAmount').value);
-            const notes = document.getElementById('voucherNotes').value;
-
-            if(!clientId) { alert('اختر عميل أولاً'); return; }
-
-            const vKey = 'v_' + Date.now();
-            vouchers[vKey] = { clientId, type, amount, notes, date: new Date().toISOString().split('T')[0] };
-            saveLocalCache();
-            renderAll();
-            document.getElementById('voucherForm').reset();
-            alert('تم حفظ السند!');
-            switchTab('dashboard');
-        };
-
-        window.exportJSONBackup = function() {
-            const backupData = JSON.stringify({ clients, vouchers, settings }, null, 2);
-            const blob = new Blob([backupData], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SohaibPro_Backup.json`;
-            a.click();
-        };
-
-        function renderAll() {
-            const curr = settings.currency || 'ر.س';
-            const voucherList = Object.entries(vouchers).map(([id, val]) => ({ id, ...val }));
-            const clientList = Object.entries(clients).map(([id, val]) => ({ id, ...val }));
-
-            let totalDebit = 0, totalCredit = 0;
-            voucherList.forEach(v => { v.type === 'debit' ? totalDebit += v.amount : totalCredit += v.amount; });
-            document.getElementById('statTotalDebit').innerText = totalDebit.toFixed(2) + ' ' + curr;
-            document.getElementById('statTotalCredit').innerText = totalCredit.toFixed(2) + ' ' + curr;
-            document.getElementById('statNetBalance').innerText = (totalDebit - totalCredit).toFixed(2) + ' ' + curr;
-            document.getElementById('statClientCount').innerText = clientList.length;
-
-            const selectEl = document.getElementById('selectedClientId');
-            selectEl.innerHTML = '<option value="">-- اختر عميل --</option>' + clientList.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-
-            document.getElementById('recentVouchersTable').innerHTML = voucherList.slice(-5).reverse().map(v => {
-                const c = clients[v.clientId] || { name: 'غير معروف' };
-                return `<tr>
-                    <td>${v.date}</td>
-                    <td><b>${c.name}</b></td>
-                    <td>${v.type === 'debit' ? 'قبض':'صرف'}</td>
-                    <td><b>${v.amount} ${curr}</b></td>
-                    <td>${v.notes || '-'}</td>
-                </tr>`;
-            }).join('');
-
-            window.renderClientsGrid = function() {
-                const query = (document.getElementById('clientSearchInput')?.value || '').toLowerCase();
-                const filtered = clientList.filter(c => c.name.toLowerCase().includes(query));
-                document.getElementById('clientsGrid').innerHTML = filtered.map(c => {
-                    const cV = voucherList.filter(v => v.clientId === c.id);
-                    let cDebit = 0, cCredit = 0;
-                    cV.forEach(v => v.type === 'debit' ? cDebit += v.amount : cCredit += v.amount);
-                    const net = cDebit - cCredit;
-                    return `<div class="card-stat">
-                        <h4>${c.name}</h4>
-                        <p>${c.phone || 'بدون هاتف'}</p>
-                        <h3 class="${net >= 0 ? 'text-green':'text-red'}" style="font-size:1.1rem; margin-top:8px;">
-                            ${net >= 0 ? 'له: ' + net.toFixed(2) : 'عليه: ' + Math.abs(net).toFixed(2)} ${curr}
-                        </h3>
-                    </div>`;
-                }).join('');
-            };
-            window.renderClientsGrid();
-
-            document.getElementById('allClientsReportTable').innerHTML = clientList.map(c => {
-                const cV = voucherList.filter(v => v.clientId === c.id);
-                let cDebit = 0, cCredit = 0;
-                cV.forEach(v => v.type === 'debit' ? cDebit += v.amount : cCredit += v.amount);
-                const net = cDebit - cCredit;
-                return `<tr>
-                    <td><b>${c.name}</b></td>
-                    <td>${c.phone || '-'}</td>
-                    <td class="text-green">${cDebit.toFixed(2)}</td>
-                    <td class="text-red">${cCredit.toFixed(2)}</td>
-                    <td><b>${net.toFixed(2)} ${curr}</b></td>
-                </tr>`;
-            }).join('');
-        }
-
-        applySettings();
-        renderAll();
-    </script>
-</body>
-</html>
+        window.openAddClientModal
