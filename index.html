@@ -4,269 +4,930 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Sohaib Pro - نظام إدارة المحل والديون</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        const manifest = {
+            "name": "Sohaib Pro Accounting",
+            "short_name": "SohaibPro",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#0f172a",
+            "theme_color": "#312e81",
+            "icons": [{ "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png", "sizes": "512x512", "type": "image/png" }]
+        };
+        const stringManifest = JSON.stringify(manifest);
+        const blob = new Blob([stringManifest], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+    </script>
     <style>
-        * { box-sizing: border-box; font-family: Tahoma, Arial, system-ui, sans-serif; margin: 0; padding: 0; }
-        body { background-color: #f8fafc; color: #1e293b; padding-bottom: 40px; }
-        header { background-color: #312e81; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-        header h1 { font-size: 1.2rem; font-weight: bold; }
-        header p { font-size: 0.75rem; color: #c7d2fe; }
-        .status-badge { background-color: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.75rem; padding: 4px 12px; border-radius: 20px; font-weight: bold; }
-        nav { background: white; border-bottom: 1px solid #e2e8f0; display: flex; gap: 10px; padding: 10px 20px; overflow-x: auto; position: sticky; top: 0; z-index: 10; }
-        nav button { background: none; border: none; padding: 8px 12px; font-size: 0.85rem; font-weight: bold; color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
-        nav button.active { color: #4f46e5; border-bottom-color: #4f46e5; }
-        main { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .card-stat { background: white; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .card-stat p { font-size: 0.75rem; color: #94a3b8; font-weight: 600; }
-        .card-stat h3 { font-size: 1.5rem; font-weight: 800; margin-top: 5px; }
-        .text-green { color: #059669; }
-        .text-red { color: #dc2626; }
-        .text-indigo { color: #4f46e5; }
-        .box { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .box-title { font-size: 1rem; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
-        table { width: 100%; border-collapse: collapse; text-align: right; font-size: 0.85rem; }
-        th, td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
-        th { background-color: #f8fafc; color: #64748b; font-weight: 600; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 0.75rem; font-weight: bold; color: #475569; margin-bottom: 4px; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; background: #f8fafc; }
-        .btn { background: #4f46e5; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
-        .btn-green { background: #10b981; }
-        .btn-amber { background: #f59e0b; }
-        .btn:hover { opacity: 0.9; }
-        .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; padding: 15px; z-index: 100; }
-        .modal.active { display: flex; }
-        .modal-content { background: white; border-radius: 12px; width: 100%; max-width: 450px; padding: 20px; }
-        @media print { nav, header, .no-print { display: none !important; } body { background: white; } }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+        }
     </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 pb-20 md:pb-10">
 
-    <header>
-        <div>
-            <h1 id="displayShopName">محلات الدشيمي للتجارة العامة</h1>
-            <p>نظام إدارة المحل والتسويات المالي (Sohaib Pro)</p>
-        </div>
-        <div>
-            <span class="status-badge">وضع أوفلاين محلي (بدون VPN)</span>
+    <!-- Header -->
+    <header class="bg-indigo-900 text-white shadow-lg sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <img id="headerLogo" src="" class="w-10 h-10 rounded-lg hidden border border-white/20 object-cover">
+                <i id="headerIcon" class="fa-solid fa-store text-amber-400 text-2xl"></i>
+                <div>
+                    <h1 id="displayShopName" class="font-bold text-lg tracking-wide">محلات الدشيمي للتجارة العامة</h1>
+                    <p class="text-xs text-indigo-200">نظام إدارة المحل والتسويات المالي (Sohaib Pro)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <button id="installAppBtn" onclick="installPWA()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md">
+                    <i class="fa-solid fa-download"></i> تثبيت التطبيق
+                </button>
+                <span id="syncStatus" class="bg-amber-500/20 text-amber-300 text-xs px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <span class="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span> جاري الاتصال...
+                </span>
+            </div>
         </div>
     </header>
 
-    <nav class="no-print">
-        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="active">الرئيسية والتنبيهات</button>
-        <button onclick="switchTab('vouchers')" id="btn-vouchers">إضافة سند</button>
-        <button onclick="switchTab('clients')" id="btn-clients">العملاء ومواعيد السداد</button>
-        <button onclick="switchTab('reports')" id="btn-reports">التقارير والحركة</button>
-        <button onclick="switchTab('settings')" id="btn-settings">الإعدادات والنسخ الاحتياطي</button>
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-14 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 flex gap-2 md:gap-4 overflow-x-auto py-1">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn py-3 px-3 text-xs md:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-chart-pie"></i> الرئيسية والتنبيهات
+            </button>
+            <button onclick="switchTab('vouchers')" id="btn-vouchers" class="tab-btn py-3 px-3 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-file-circle-plus"></i> إضافة سند
+            </button>
+            <button onclick="switchTab('clients')" id="btn-clients" class="tab-btn py-3 px-3 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-users"></i> العملاء ومواعيد السداد
+            </button>
+            <button onclick="switchTab('reports')" id="btn-reports" class="tab-btn py-3 px-3 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-square-poll-vertical"></i> التقارير والحركة
+            </button>
+            <button onclick="switchTab('settings')" id="btn-settings" class="tab-btn py-3 px-3 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-sliders"></i> الإعدادات والنسخ الاحتياطي
+            </button>
+        </div>
     </nav>
 
-    <main>
-        <section id="dashboard" class="tab-content active">
-            <div class="grid-stats">
-                <div class="card-stat">
-                    <p>إجمالي الديون (لنا)</p>
-                    <h3 class="text-green" id="statTotalDebit">0.00</h3>
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- 1. اللوحة الرئيسية -->
+        <section id="dashboard" class="tab-content active space-y-6">
+            <div id="dueAlertsContainer" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+                <h3 class="font-bold text-amber-800 text-sm flex items-center gap-2 mb-2">
+                    <i class="fa-solid fa-bell text-amber-600 animate-bounce"></i> تنبيهات ومواعيد سداد مستحقة
+                </h3>
+                <div id="dueAlertsList" class="space-y-2 text-xs md:text-sm"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 mb-1">إجمالي الديون (لنا)</p>
+                        <h3 class="text-2xl font-black text-emerald-600" id="statTotalDebit">0.00</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-arrow-down-left"></i>
+                    </div>
                 </div>
-                <div class="card-stat">
-                    <p>إجمالي المستحقات (علينا)</p>
-                    <h3 class="text-red" id="statTotalCredit">0.00</h3>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 mb-1">إجمالي المستحقات (علينا)</p>
+                        <h3 class="text-2xl font-black text-rose-600" id="statTotalCredit">0.00</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-arrow-up-right"></i>
+                    </div>
                 </div>
-                <div class="card-stat">
-                    <p>صافي الرصيد العام</p>
-                    <h3 class="text-indigo" id="statNetBalance">0.00</h3>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 mb-1">صافي الرصيد العام</p>
+                        <h3 class="text-2xl font-black text-indigo-600" id="statNetBalance">0.00</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
                 </div>
-                <div class="card-stat">
-                    <p>عدد العملاء</p>
-                    <h3 id="statClientCount">0</h3>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 mb-1">عدد العملاء</p>
+                        <h3 class="text-2xl font-black text-slate-700" id="statClientCount">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
                 </div>
             </div>
 
-            <div class="box">
-                <div class="box-title">آخر العمليات والسندات المسجلة</div>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 font-bold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> آخر العمليات والسندات المسجلة
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
                             <tr>
-                                <th>التاريخ</th>
-                                <th>العميل</th>
-                                <th>نوع السند</th>
-                                <th>المبلغ</th>
-                                <th>البيان</th>
+                                <th class="p-3">التاريخ</th>
+                                <th class="p-3">العميل</th>
+                                <th class="p-3">نوع السند</th>
+                                <th class="p-3">المبلغ</th>
+                                <th class="p-3">البيان</th>
+                                <th class="p-3 text-center">إجراءات</th>
                             </tr>
                         </thead>
-                        <tbody id="recentVouchersTable"></tbody>
+                        <tbody id="recentVouchersTable" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
+        <!-- 2. إضافة سند جديد -->
         <section id="vouchers" class="tab-content">
-            <div class="box" style="max-width: 600px; margin: 0 auto;">
-                <div class="box-title">تحرير وتثبيت سند جديد</div>
-                <form id="voucherForm" onsubmit="handleSaveVoucher(event)">
-                    <div class="form-group">
-                        <label>اختر العميل</label>
-                        <select id="selectedClientId" required style="width: 100%; padding: 10px;"></select>
+            <div class="max-w-2xl mx-auto bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-file-circle-plus text-indigo-600"></i> تحرير وتثبيت سند جديد
+                </h3>
+                <form id="voucherForm" onsubmit="handleSaveVoucher(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">اختر العميل</label>
+                        <div class="relative">
+                            <input type="text" id="voucherClientSearch" oninput="searchClientForVoucher()" placeholder="اكتب اسم العميل..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500" required autocomplete="off">
+                            <input type="hidden" id="selectedClientId">
+                            <div id="clientSearchResults" class="hidden absolute right-0 left-0 top-12 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>نوع السند</label>
-                        <select id="voucherType" required>
-                            <option value="debit">سند قبض / دين للعميل (له)</option>
-                            <option value="credit">سند صرف / دفع للعميل (عليه)</option>
-                        </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">نوع السند</label>
+                            <select id="voucherType" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="debit">سند قبض / دين للعميل (له)</option>
+                                <option value="credit">سند صرف / دفع للعميل (عليه)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ (<span class="currencySymbolText">ر.س</span>)</label>
+                            <input type="number" step="0.01" id="voucherAmount" placeholder="0.00" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500" required>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>المبلغ (<span class="currencySymbolText">ر.س</span>)</label>
-                        <input type="number" step="0.01" id="voucherAmount" placeholder="0.00" required>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">موعد السداد المتوقع (اختياري للتذكير)</label>
+                        <input type="date" id="voucherDueDate" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
                     </div>
-                    <div class="form-group">
-                        <label>البيان / الوصف</label>
-                        <textarea id="voucherNotes" rows="2" placeholder="تفاصيل العملية..."></textarea>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">البيان / الوصف</label>
+                        <textarea id="voucherNotes" rows="2" placeholder="تفاصيل العملية..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
                     </div>
-                    <button type="submit" class="btn" style="width: 100%;">حفظ السند</button>
+                    <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-indigo-800">إرسال إشعار عبر واتساب تلقائياً عند الحفظ</span>
+                        <input type="checkbox" id="sendWhatsAppToggle" checked class="w-4 h-4 accent-indigo-600 rounded">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ وإعادة المزامنة
+                    </button>
                 </form>
             </div>
         </section>
 
-        <section id="clients" class="tab-content">
-            <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 15px;">
-                <input type="text" id="clientSearchInput" onkeyup="renderClientsGrid()" placeholder="بحث باسم العميل..." style="padding: 10px; width: 250px; border: 1px solid #cbd5e1; border-radius: 8px;">
-                <button onclick="openAddClientModal()" class="btn">إضافة عميل جديد</button>
+        <!-- 3. العملاء ومواعيد السداد -->
+        <section id="clients" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-3.5 text-slate-400"></i>
+                    <input type="text" id="clientSearchInput" onkeyup="renderClientsGrid()" placeholder="بحث باسم العميل أو الهاتف..." class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button onclick="openAddClientModal()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-user-plus"></i> إضافة عميل جديد
+                </button>
             </div>
-            <div id="clientsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="clientsGrid"></div>
         </section>
 
-        <section id="reports" class="tab-content">
-            <div class="box">
-                <div class="box-title">التقرير المالي العام للعملاء</div>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>العميل</th>
-                                <th>رقم الهاتف</th>
-                                <th>إجمالي له (قبض)</th>
-                                <th>إجمالي عليه (صرف)</th>
-                                <th>الرصيد الصافي</th>
-                            </tr>
-                        </thead>
-                        <tbody id="allClientsReportTable"></tbody>
-                    </table>
+        <!-- 4. التقارير -->
+        <section id="reports" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-wrap gap-3 border-b border-slate-100 pb-4 no-print">
+                    <button onclick="switchReportSubTab('daily')" id="subBtn-daily" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">تقرير الحركة اليومية</button>
+                    <button onclick="switchReportSubTab('singleClient')" id="subBtn-singleClient" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">كشف حساب عميل واحد</button>
+                    <button onclick="switchReportSubTab('allClients')" id="subBtn-allClients" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">التقرير المالي العام</button>
+                    <button onclick="window.print()" class="mr-auto px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900"><i class="fa-solid fa-print"></i> طباعة التقرير</button>
+                </div>
+
+                <div id="subReport-daily" class="space-y-4">
+                    <div class="flex items-center gap-3 no-print">
+                        <label class="text-xs font-bold text-slate-600">اختر التاريخ:</label>
+                        <input type="date" id="dailyReportDate" onchange="renderDailyReport()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="p-2">التاريخ</th>
+                                    <th class="p-2">العميل</th>
+                                    <th class="p-2">النوع</th>
+                                    <th class="p-2">المبلغ</th>
+                                    <th class="p-2">البيان</th>
+                                    <th class="p-2 text-center no-print">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyReportTable" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="subReport-singleClient" class="space-y-4 hidden">
+                    <div class="no-print">
+                        <select id="singleClientSelect" onchange="renderSingleClientReport()" class="w-full sm:w-80 px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold">
+                            <option value="">-- حدد العميل لعرض كشف الحساب --</option>
+                        </select>
+                    </div>
+                    <div id="singleClientReportContainer" class="space-y-4"></div>
+                </div>
+
+                <div id="subReport-allClients" class="space-y-4 hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="p-3">العميل</th>
+                                    <th class="p-3">رقم الهاتف</th>
+                                    <th class="p-3">إجمالي له (قبض)</th>
+                                    <th class="p-3">إجمالي عليه (صرف)</th>
+                                    <th class="p-3">الرصيد الصافي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allClientsReportTable" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section id="settings" class="tab-content">
-            <div class="box">
-                <div class="box-title">بيانات المحل والعملة</div>
-                <div class="form-group">
-                    <label>اسم المحل / التجارة</label>
-                    <input type="text" id="settingShopName" value="محلات الدشيمي للتجارة العامة">
-                </div>
-                <div class="form-group">
-                    <label>رمز/اسم العملة</label>
-                    <input type="text" id="settingCurrency" value="ر.س">
-                </div>
-                <button onclick="saveShopSettings()" class="btn">حفظ الإعدادات</button>
-            </div>
+        <!-- 5. الإعدادات والنسخ الاحتياطي -->
+        <section id="settings" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 border-b border-slate-100 pb-2"><i class="fa-solid fa-store text-indigo-600"></i> بيانات المحل والشعار والعملة</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المحل / التجارة</label>
+                            <input type="text" id="settingShopName" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm" value="محلات الدشيمي للتجارة العامة">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">رمز/اسم العملة</label>
+                            <input type="text" id="settingCurrency" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold text-indigo-600" value="ر.س" placeholder="مثال: ر.س، $">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">شعار المحل (رابط صورة Direct URL)</label>
+                        <input type="text" id="settingShopLogo" placeholder="https://example.com/logo.png" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+                    </div>
 
-            <div class="box">
-                <div class="box-title">استيراد وتصدير البيانات (JSON)</div>
-                <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 15px;">استورد ملف الـ JSON المرفق مباشرة ليتم إضافة كل العملاء والسندات للذاكرة المحلية.</p>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button onclick="exportJSONBackup()" class="btn btn-green">تصدير نسخة احتياطية</button>
-                    <input type="file" id="importJsonInput" accept=".json" style="display: none;" onchange="importJSONBackup(event)">
-                    <button onclick="document.getElementById('importJsonInput').click()" class="btn btn-amber">📥 استيراد نسخة احتياطية (JSON)</button>
+                    <h4 class="font-bold text-slate-700 pt-2 border-t border-slate-100"><i class="fa-brands fa-whatsapp text-emerald-600"></i> تخصيص قوالب رسائل الواتساب</h4>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">قالب سند القبض (له)</label>
+                        <textarea id="settingMsgDebit" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">مرحباً {CLIENT_NAME}👋%0Aتم تسجيل سند قبض (له) جديد بقيمة {AMOUNT} {CURRENCY} لدى {SHOP_NAME}.%0Aالبيان: {NOTES}%0Aالتاريخ: {DATE}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">قالب سند الصرف (عليه)</label>
+                        <textarea id="settingMsgCredit" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">مرحباً {CLIENT_NAME}👋%0Aتم تسجيل سند صرف (عليه) جديد بقيمة {AMOUNT} {CURRENCY} لدى {SHOP_NAME}.%0Aالبيان: {NOTES}%0Aالتاريخ: {DATE}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">قالب التذكير بالمستحقات</label>
+                        <textarea id="settingMsgReminder" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">تذكير من {SHOP_NAME}👋%0Aعزيزي {CLIENT_NAME}، نود تذكيركم بموعد سداد المبلغ المستحق بقيمة {AMOUNT} {CURRENCY} بتاريخ {DUE_DATE}.</textarea>
+                    </div>
+
+                    <button onclick="saveShopSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs">حفظ التغييرات</button>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 border-b border-slate-100 pb-2"><i class="fa-solid fa-database text-indigo-600"></i> النسخ الاحتياطي والأمان</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">بياناتك مُزامنة أوتوماتيكياً مع قاعدة بيانات Firebase السحابية، وتعمل أوفلاين بدون إنترنت، ويمكنك تصدير نسخة احتياطية محلية بأي وقت.</p>
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="exportJSONBackup()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
+
     </main>
 
-    <div id="addClientModal" class="modal">
-        <div class="modal-content">
-            <h3 style="margin-bottom: 15px;">إضافة عميل جديد</h3>
-            <form onsubmit="handleSaveClient(event)">
-                <div class="form-group">
-                    <label>اسم العميل</label>
-                    <input type="text" id="newClientName" required>
+    <!-- Modal إضافة / تعديل عميل -->
+    <div id="addClientModal" class="fixed inset-0 bg-slate-900/50 hidden z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 id="clientModalTitle" class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-2">إضافة عميل جديد</h3>
+            <form onsubmit="handleSaveClient(event)" class="space-y-3">
+                <input type="hidden" id="editClientId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل بالكامل</label>
+                    <input type="text" id="newClientName" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" required>
                 </div>
-                <div class="form-group">
-                    <label>رقم الهاتف</label>
-                    <input type="tel" id="newClientPhone">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف (مع رمز الدولة بدون +)</label>
+                    <input type="tel" id="newClientPhone" placeholder="966500000000" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" required>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
-                    <button type="button" onclick="closeAddClientModal()" class="btn" style="background: #e2e8f0; color: #334155;">إلغاء</button>
-                    <button type="submit" class="btn">حفظ</button>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddClientModal()" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg">إلغاء</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700">حفظ البيانات</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script>
+    <!-- Modal تفاصيل العميل -->
+    <div id="clientDetailModal" class="fixed inset-0 bg-slate-900/50 hidden z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 id="detailClientName" class="font-bold text-lg text-slate-800">تفاصيل العميل</h3>
+                    <p id="detailClientPhone" class="text-xs text-slate-400"></p>
+                </div>
+                <button onclick="closeClientDetailModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+                    <span class="text-slate-500 block">إجمالي له (قبض)</span>
+                    <span id="detailTotalDebit" class="font-black text-emerald-600 text-sm">0.00</span>
+                </div>
+                <div class="bg-rose-50 p-3 rounded-xl border border-rose-100">
+                    <span class="text-slate-500 block">إجمالي عليه (صرف)</span>
+                    <span id="detailTotalCredit" class="font-black text-rose-600 text-sm">0.00</span>
+                </div>
+                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+                    <span class="text-slate-500 block">الرصيد الصافي</span>
+                    <span id="detailNetBalance" class="font-black text-indigo-600 text-sm">0.00</span>
+                </div>
+            </div>
+
+            <button id="addVoucherFromDetailBtn" onclick="" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-plus-circle"></i> إضافة سند جديد لهذا العميل
+            </button>
+
+            <div class="overflow-x-auto">
+                <h4 class="font-bold text-sm text-slate-700 mb-2">سجل حركة الحساب والسندات:</h4>
+                <table class="w-full text-right text-xs">
+                    <thead class="bg-slate-100 text-slate-600">
+                        <tr>
+                            <th class="p-2">التاريخ</th>
+                            <th class="p-2">النوع</th>
+                            <th class="p-2">المبلغ</th>
+                            <th class="p-2">البيان</th>
+                            <th class="p-2 text-center">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailVouchersTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase App Logic with Offline Queue & Smart Merge -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdiwZjBcrXDUbIQmR8XM-0t97bVrgitoQ",
+            authDomain: "sohaib-pro1.firebaseapp.com",
+            databaseURL: "https://sohaib-pro1-default-rtdb.firebaseio.com",
+            projectId: "sohaib-pro1",
+            storageBucket: "sohaib-pro1.firebasestorage.app",
+            messagingSenderId: "708502370619",
+            appId: "1:708502370619:web:d52f3ce3713675d60adf1e",
+            measurementId: "G-ETENMMW264"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Local State
         let clients = JSON.parse(localStorage.getItem('sohaib_clients') || '{}');
         let vouchers = JSON.parse(localStorage.getItem('sohaib_vouchers') || '{}');
-        let settings = Object.assign({ shopName: 'محلات الدشيمي للتجارة العامة', currency: 'ر.س' }, JSON.parse(localStorage.getItem('sohaib_settings') || '{}'));
+        let settings = Object.assign({
+            shopName: 'محلات الدشيمي للتجارة العامة',
+            currency: 'ر.س',
+            logo: '',
+            msgDebit: '',
+            msgCredit: '',
+            msgReminder: ''
+        }, JSON.parse(localStorage.getItem('sohaib_settings') || '{}'));
 
-        function saveLocalCache() {
+        let pendingChanges = JSON.parse(localStorage.getItem('sohaib_pending_changes') || 'false');
+
+        function saveLocalCache(isPending = false) {
             localStorage.setItem('sohaib_clients', JSON.stringify(clients));
             localStorage.setItem('sohaib_vouchers', JSON.stringify(vouchers));
             localStorage.setItem('sohaib_settings', JSON.stringify(settings));
+            if(isPending) {
+                pendingChanges = true;
+                localStorage.setItem('sohaib_pending_changes', 'true');
+            }
         }
 
-        window.importJSONBackup = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+        function syncPendingChangesToCloud() {
+            if(!navigator.onLine) return;
+            const fullData = { clients, vouchers, settings };
+            set(ref(db), fullData).then(() => {
+                pendingChanges = false;
+                localStorage.setItem('sohaib_pending_changes', 'false');
+                console.log("Offline changes synced successfully to Firebase.");
+            }).catch(err => console.error("Sync failed:", err));
+        }
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.clients && Array.isArray(data.clients)) {
-                        data.clients.forEach(c => { clients[c.id] = { name: c.name, phone: c.phone || '' }; });
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installAppBtn').classList.remove('hidden');
+        });
+
+        window.installPWA = () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('installAppBtn').classList.add('hidden');
                     }
-                    if (data.transactions && Array.isArray(data.transactions)) {
-                        data.transactions.forEach(t => {
-                            vouchers[t.id] = {
-                                clientId: t.clientId,
-                                type: t.type === 'payment' ? 'credit' : 'debit',
-                                amount: parseFloat(t.amount) || 0,
-                                notes: t.note || '',
-                                date: t.date ? t.date.split('T')[0] : new Date().toISOString().split('T')[0]
-                            };
-                        });
-                    }
-                    saveLocalCache();
-                    applySettings();
-                    renderAll();
-                    alert("تم استيراد البيانات بنجاح!");
-                } catch (err) { alert("خطأ أثناء قراءة ملف JSON."); }
-            };
-            reader.readAsText(file);
+                    deferredPrompt = null;
+                });
+            }
         };
 
+        document.getElementById('dailyReportDate').value = new Date().toISOString().split('T')[0];
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        function updateOnlineStatus() {
+            const syncStatus = document.getElementById('syncStatus');
+            if(navigator.onLine) {
+                syncStatus.className = "bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-1 rounded-full flex items-center gap-1";
+                syncStatus.innerHTML = `<span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> متصل ومُزامن بالسحابة`;
+                if(pendingChanges) {
+                    syncPendingChangesToCloud();
+                }
+            } else {
+                syncStatus.className = "bg-amber-500/20 text-amber-300 text-xs px-2.5 py-1 rounded-full flex items-center gap-1";
+                syncStatus.innerHTML = `<span class="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span> يعمل بدون إنترنت (محلياً)`;
+            }
+        }
+        updateOnlineStatus();
+
+        // Immediate UI load from LocalStorage
+        applySettings();
+        renderAll();
+
+        // Firebase Realtime Listener with Smart Sync Protection
+        onValue(ref(db), (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                // If we have unsaved local offline changes, sync them UP instead of letting cloud OVERWRITE local
+                if(pendingChanges && navigator.onLine) {
+                    syncPendingChangesToCloud();
+                } else {
+                    if(data.clients) clients = data.clients;
+                    if(data.vouchers) vouchers = data.vouchers;
+                    if(data.settings) settings = Object.assign(settings, data.settings);
+                    saveLocalCache(false);
+                    applySettings();
+                    renderAll();
+                }
+            } else if(pendingChanges && navigator.onLine) {
+                syncPendingChangesToCloud();
+            }
+        });
+
+        function verifyPassword() {
+            const pwd = prompt("يرجى إدخال كلمة السر للاستمرار:");
+            if (pwd === "1234") return true;
+            alert("كلمة السر خاطئة!");
+            return false;
+        }
+
         function applySettings() {
-            if(settings.shopName) document.getElementById('displayShopName').innerText = settings.shopName;
+            if(settings.shopName) {
+                document.getElementById('displayShopName').innerText = settings.shopName;
+                document.getElementById('settingShopName').value = settings.shopName;
+            }
             if(settings.currency) {
+                document.getElementById('settingCurrency').value = settings.currency;
                 document.querySelectorAll('.currencySymbolText').forEach(el => el.innerText = settings.currency);
             }
+            if(settings.logo) {
+                const img = document.getElementById('headerLogo');
+                img.src = settings.logo;
+                img.classList.remove('hidden');
+                document.getElementById('headerIcon').classList.add('hidden');
+                document.getElementById('settingShopLogo').value = settings.logo;
+            }
+            if(settings.msgDebit) document.getElementById('settingMsgDebit').value = settings.msgDebit;
+            if(settings.msgCredit) document.getElementById('settingMsgCredit').value = settings.msgCredit;
+            if(settings.msgReminder) document.getElementById('settingMsgReminder').value = settings.msgReminder;
         }
 
         window.saveShopSettings = function() {
             settings.shopName = document.getElementById('settingShopName').value;
             settings.currency = document.getElementById('settingCurrency').value || 'ر.س';
-            saveLocalCache();
+            settings.logo = document.getElementById('settingShopLogo').value;
+            settings.msgDebit = document.getElementById('settingMsgDebit').value;
+            settings.msgCredit = document.getElementById('settingMsgCredit').value;
+            settings.msgReminder = document.getElementById('settingMsgReminder').value;
+
+            saveLocalCache(true);
             applySettings();
             renderAll();
-            alert('تم الحفظ بنجاح!');
+
+            if(navigator.onLine) {
+                syncPendingChangesToCloud();
+                alert('تم حفظ الإعدادات وقوالب الرسائل والعملة بنجاح!');
+            } else {
+                alert('تم حفظ الإعدادات محلياً! ستتم مزامنتها أوتوماتيكياً فور توفر الإنترنت.');
+            }
         };
 
         window.switchTab = function(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'text-indigo-600');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+
             document.getElementById(tabId).classList.add('active');
-            document.getElementById(`btn-${tabId}`).classList.add('active');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-slate-500');
+                activeBtn.classList.add('border-indigo-600', 'text-indigo-600');
+            }
         };
 
-        window.openAddClientModal
+        window.switchReportSubTab = function(subTab) {
+            ['daily', 'singleClient', 'allClients'].forEach(t => {
+                document.getElementById(`subReport-${t}`).classList.add('hidden');
+                document.getElementById(`subBtn-${t}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            document.getElementById(`subReport-${subTab}`).classList.remove('hidden');
+            document.getElementById(`subBtn-${subTab}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+        };
+
+        window.openAddClientModal = () => {
+            document.getElementById('editClientId').value = '';
+            document.getElementById('clientModalTitle').innerText = 'إضافة عميل جديد';
+            document.getElementById('newClientName').value = '';
+            document.getElementById('newClientPhone').value = '';
+            document.getElementById('addClientModal').classList.remove('hidden');
+        };
+
+        window.editClient = function(id) {
+            if(!verifyPassword()) return;
+            const client = clients[id];
+            if(!client) return;
+            document.getElementById('editClientId').value = id;
+            document.getElementById('clientModalTitle').innerText = 'تعديل بيانات العميل';
+            document.getElementById('newClientName').value = client.name;
+            document.getElementById('newClientPhone').value = client.phone;
+            document.getElementById('addClientModal').classList.remove('hidden');
+        };
+
+        window.closeAddClientModal = () => document.getElementById('addClientModal').classList.add('hidden');
+
+        window.handleSaveClient = function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editClientId').value;
+            const name = document.getElementById('newClientName').value;
+            const phone = document.getElementById('newClientPhone').value;
+
+            let cId = editId || ('c_' + Date.now());
+
+            clients[cId] = { name, phone };
+            saveLocalCache(true);
+            renderAll();
+            closeAddClientModal();
+
+            if(navigator.onLine) {
+                syncPendingChangesToCloud();
+            }
+        };
+
+        window.deleteClient = function(id) {
+            if(!verifyPassword()) return;
+            if(confirm('هل أنت تأكد من حذف هذا العميل وجميع البيانات المتعلقة به؟')) {
+                delete clients[id];
+                saveLocalCache(true);
+                renderAll();
+                if(navigator.onLine) {
+                    syncPendingChangesToCloud();
+                }
+            }
+        };
+
+        window.openClientDetailModal = function(id) {
+            const client = clients[id];
+            if(!client) return;
+
+            const curr = settings.currency || 'ر.س';
+            document.getElementById('detailClientName').innerText = client.name;
+            document.getElementById('detailClientPhone').innerText = client.phone || 'بدون رقم هاتف';
+            document.getElementById('addVoucherFromDetailBtn').onclick = () => addVoucherForSpecificClient(id, client.name);
+
+            const cV = Object.entries(vouchers).map(([vId, v]) => ({ id: vId, ...v })).filter(v => v.clientId === id);
+            let cDebit = 0, cCredit = 0;
+            cV.forEach(v => v.type === 'debit' ? cDebit += v.amount : cCredit += v.amount);
+
+            document.getElementById('detailTotalDebit').innerText = cDebit.toFixed(2) + ' ' + curr;
+            document.getElementById('detailTotalCredit').innerText = cCredit.toFixed(2) + ' ' + curr;
+            document.getElementById('detailNetBalance').innerText = (cDebit - cCredit).toFixed(2) + ' ' + curr;
+
+            document.getElementById('detailVouchersTable').innerHTML = cV.reverse().map(v => `
+                <tr>
+                    <td class="p-2 text-slate-500">${v.date}</td>
+                    <td class="p-2"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${v.type === 'debit' ? 'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${v.type === 'debit' ? 'قبض':'صرف'}</span></td>
+                    <td class="p-2 font-bold">${v.amount} ${curr}</td>
+                    <td class="p-2 text-slate-500">${v.notes || '-'}</td>
+                    <td class="p-2 text-center flex justify-center gap-2">
+                        <button onclick="resendVoucherMsg('${v.id}')" title="إعادة إرسال عبر واتساب" class="text-emerald-600 hover:text-emerald-800"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                        <button onclick="deleteVoucher('${v.id}')" title="حذف السند" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-sm"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('clientDetailModal').classList.remove('hidden');
+        };
+
+        window.closeClientDetailModal = () => document.getElementById('clientDetailModal').classList.add('hidden');
+
+        window.addVoucherForSpecificClient = function(clientId, clientName) {
+            closeClientDetailModal();
+            switchTab('vouchers');
+            document.getElementById('voucherClientSearch').value = clientName;
+            document.getElementById('selectedClientId').value = clientId;
+        };
+
+        window.searchClientForVoucher = function() {
+            const query = document.getElementById('voucherClientSearch').value.toLowerCase();
+            const resultsDiv = document.getElementById('clientSearchResults');
+            resultsDiv.innerHTML = '';
+
+            if(!query) { resultsDiv.classList.add('hidden'); return; }
+
+            const clientList = Object.entries(clients).map(([id, val]) => ({ id, ...val }));
+            const filtered = clientList.filter(c => c.name.toLowerCase().includes(query) || (c.phone && c.phone.includes(query)));
+
+            if(filtered.length > 0) {
+                resultsDiv.classList.remove('hidden');
+                filtered.forEach(c => {
+                    const item = document.createElement('div');
+                    item.className = 'p-2.5 hover:bg-slate-50 cursor-pointer text-sm font-medium flex justify-between';
+                    item.innerHTML = `<span>${c.name}</span> <span class="text-xs text-slate-400">${c.phone}</span>`;
+                    item.onclick = () => {
+                        document.getElementById('voucherClientSearch').value = c.name;
+                        document.getElementById('selectedClientId').value = c.id;
+                        resultsDiv.classList.add('hidden');
+                    };
+                    resultsDiv.appendChild(item);
+                });
+            } else { resultsDiv.classList.add('hidden'); }
+        };
+
+        window.resendVoucherMsg = function(vId) {
+            const v = vouchers[vId];
+            if(!v) return;
+            const client = clients[v.clientId];
+            if(!client || !client.phone) { alert('العميل لا يمتلك رقم هاتف مسجل!'); return; }
+
+            const curr = settings.currency || 'ر.س';
+            let template = v.type === 'debit' ? (settings.msgDebit || "تم تسجيل سند قبض له بقيمة {AMOUNT} {CURRENCY}") : (settings.msgCredit || "تم تسجيل سند صرف عليه بقيمة {AMOUNT} {CURRENCY}");
+            let msg = template.replace('{CLIENT_NAME}', client.name)
+                              .replace('{AMOUNT}', v.amount)
+                              .replace('{CURRENCY}', curr)
+                              .replace('{NOTES}', v.notes || '-')
+                              .replace('{DATE}', v.date)
+                              .replace('{SHOP_NAME}', settings.shopName || 'المحل');
+
+            window.open(`https://wa.me/${client.phone}?text=${msg}`, '_blank');
+        };
+
+        window.sendReminderMsg = function(cId, amount, dueDate) {
+            const client = clients[cId];
+            if(!client || !client.phone) { alert('العميل لا يمتلك رقم هاتف!'); return; }
+
+            const curr = settings.currency || 'ر.س';
+            let template = settings.msgReminder || "تذكير بموعد سداد المبلغ بقيمة {AMOUNT} {CURRENCY}";
+            let msg = template.replace('{CLIENT_NAME}', client.name)
+                              .replace('{AMOUNT}', amount)
+                              .replace('{CURRENCY}', curr)
+                              .replace('{DUE_DATE}', dueDate)
+                              .replace('{SHOP_NAME}', settings.shopName || 'المحل');
+
+            window.open(`https://wa.me/${client.phone}?text=${msg}`, '_blank');
+        };
+
+        window.handleSaveVoucher = function(e) {
+            e.preventDefault();
+            const clientId = document.getElementById('selectedClientId').value;
+            const type = document.getElementById('voucherType').value;
+            const amount = parseFloat(document.getElementById('voucherAmount').value);
+            const notes = document.getElementById('voucherNotes').value;
+            const dueDate = document.getElementById('voucherDueDate').value;
+            const sendWhatsApp = document.getElementById('sendWhatsAppToggle').checked;
+
+            if(!clientId || !clients[clientId]) { alert('يرجى اختيار عميل من القائمة!'); return; }
+
+            const vKey = 'v_' + Date.now();
+            const newVoucher = { clientId, type, amount, notes, dueDate, date: new Date().toISOString().split('T')[0] };
+
+            vouchers[vKey] = newVoucher;
+            saveLocalCache(true);
+            renderAll();
+
+            if(sendWhatsApp && clients[clientId].phone) {
+                resendVoucherMsg(vKey);
+            }
+
+            document.getElementById('voucherForm').reset();
+            document.getElementById('selectedClientId').value = '';
+            alert('تم حفظ السند بنجاح!');
+            switchTab('dashboard');
+
+            if(navigator.onLine) {
+                syncPendingChangesToCloud();
+            }
+        };
+
+        window.deleteVoucher = function(id) {
+            if(!verifyPassword()) return;
+            if(confirm('هل تريد حذف هذا السند نهائياً؟')) {
+                delete vouchers[id];
+                saveLocalCache(true);
+                renderAll();
+                if(navigator.onLine) {
+                    syncPendingChangesToCloud();
+                }
+            }
+        };
+
+        window.exportJSONBackup = function() {
+            const backupData = JSON.stringify({ clients, vouchers, settings }, null, 2);
+            const blob = new Blob([backupData], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SohaibPro_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        };
+
+        function renderAll() {
+            const curr = settings.currency || 'ر.س';
+            const voucherList = Object.entries(vouchers).map(([id, val]) => ({ id, ...val }));
+            const clientList = Object.entries(clients).map(([id, val]) => ({ id, ...val }));
+
+            let totalDebit = 0, totalCredit = 0;
+            voucherList.forEach(v => { v.type === 'debit' ? totalDebit += v.amount : totalCredit += v.amount; });
+            document.getElementById('statTotalDebit').innerText = totalDebit.toFixed(2) + ' ' + curr;
+            document.getElementById('statTotalCredit').innerText = totalCredit.toFixed(2) + ' ' + curr;
+            document.getElementById('statNetBalance').innerText = (totalDebit - totalCredit).toFixed(2) + ' ' + curr;
+            document.getElementById('statClientCount').innerText = clientList.length;
+
+            const today = new Date().toISOString().split('T')[0];
+            const dueVouchers = voucherList.filter(v => v.dueDate && v.dueDate <= today);
+            const alertsContainer = document.getElementById('dueAlertsContainer');
+            const alertsList = document.getElementById('dueAlertsList');
+
+            if(dueVouchers.length > 0) {
+                alertsContainer.classList.remove('hidden');
+                alertsList.innerHTML = dueVouchers.map(v => {
+                    const c = clients[v.clientId] || { name: 'غير معروف' };
+                    return `<div class="bg-white p-2.5 rounded-xl border border-amber-200 flex justify-between items-center">
+                        <span><b>${c.name}</b> - مستحق بتاريخ ${v.dueDate} (المبلغ: ${v.amount} ${curr})</span>
+                        <button onclick="sendReminderMsg('${v.clientId}', '${v.amount}', '${v.dueDate}')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> تذكير</button>
+                    </div>`;
+                }).join('');
+            } else { alertsContainer.classList.add('hidden'); }
+
+            document.getElementById('recentVouchersTable').innerHTML = voucherList.slice(-5).reverse().map(v => {
+                const c = clients[v.clientId] || { name: 'غير معروف' };
+                return `<tr class="hover:bg-slate-50">
+                    <td class="p-3 text-slate-500">${v.date}</td>
+                    <td class="p-3 font-bold text-slate-700">${c.name}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${v.type === 'debit' ? 'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${v.type === 'debit' ? 'قبض':'صرف'}</span></td>
+                    <td class="p-3 font-black">${v.amount} ${curr}</td>
+                    <td class="p-3 text-slate-500">${v.notes || '-'}</td>
+                    <td class="p-3 text-center flex justify-center gap-2">
+                        <button onclick="resendVoucherMsg('${v.id}')" title="إعادة إرسال الإشعار" class="text-emerald-600 hover:text-emerald-800"><i class="fa-brands fa-whatsapp"></i></button>
+                        <button onclick="deleteVoucher('${v.id}')" title="حذف" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            window.renderClientsGrid = function() {
+                const query = (document.getElementById('clientSearchInput')?.value || '').toLowerCase();
+                const filtered = clientList.filter(c => c.name.toLowerCase().includes(query) || (c.phone && c.phone.includes(query)));
+                document.getElementById('clientsGrid').innerHTML = filtered.map(c => {
+                    const cV = voucherList.filter(v => v.clientId === c.id);
+                    let cDebit = 0, cCredit = 0;
+                    cV.forEach(v => v.type === 'debit' ? cDebit += v.amount : cCredit += v.amount);
+                    const net = cDebit - cCredit;
+                    return `<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 hover:border-indigo-300 transition">
+                        <div class="flex justify-between items-start cursor-pointer" onclick="openClientDetailModal('${c.id}')">
+                            <div><h4 class="font-bold text-slate-800">${c.name}</h4><p class="text-xs text-slate-400">${c.phone}</p></div>
+                            <span class="text-xs px-2.5 py-1 rounded-full font-bold ${net >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                                ${net >= 0 ? 'له: ' + net.toFixed(2) : 'عليه: ' + Math.abs(net).toFixed(2)} ${curr}
+                            </span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
+                            <button onclick="openClientDetailModal('${c.id}')" class="text-indigo-600 hover:underline font-bold flex items-center gap-1"><i class="fa-solid fa-list-check"></i> حركة الحساب</button>
+                            <div class="flex gap-2">
+                                <button onclick="editClient('${c.id}')" title="تعديل العميل" class="text-slate-400 hover:text-indigo-600"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteClient('${c.id}')" title="حذف العميل" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+            window.renderClientsGrid();
+
+            const singleSelect = document.getElementById('singleClientSelect');
+            singleSelect.innerHTML = '<option value="">-- حدد العميل لعرض كشف الحساب --</option>' + 
+                clientList.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            window.renderDailyReport = function() {
+                const selectedDate = document.getElementById('dailyReportDate').value;
+                const dailyVouchers = voucherList.filter(v => v.date === selectedDate);
+                document.getElementById('dailyReportTable').innerHTML = dailyVouchers.map(v => {
+                    const c = clients[v.clientId] || { name: 'غير معروف' };
+                    return `<tr>
+                        <td class="p-2">${v.date}</td>
+                        <td class="p-2 font-bold">${c.name}</td>
+                        <td class="p-2">${v.type === 'debit' ? 'قبض':'صرف'}</td>
+                        <td class="p-2 font-bold">${v.amount} ${curr}</td>
+                        <td class="p-2 text-slate-500">${v.notes || '-'}</td>
+                        <td class="p-2 text-center no-print">
+                            <button onclick="resendVoucherMsg('${v.id}')" class="text-emerald-600 hover:text-emerald-800"><i class="fa-brands fa-whatsapp"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            };
+            window.renderDailyReport();
+
+            window.renderSingleClientReport = function() {
+                const cId = document.getElementById('singleClientSelect').value;
+                const container = document.getElementById('singleClientReportContainer');
+                if(!cId || !clients[cId]) { container.innerHTML = ''; return; }
+
+                const c = clients[cId];
+                const cV = voucherList.filter(v => v.clientId === cId);
+                let cDebit = 0, cCredit = 0;
+                cV.forEach(v => v.type === 'debit' ? cDebit += v.amount : cCredit += v.amount);
+
+                container.innerHTML = `
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                        <div><h3 class="font-bold text-lg">${c.name}</h3><p class="text-xs text-slate-500">${c.phone}</p></div>
+                        <div class="text-left"><p class="text-xs text-slate-400">الرصيد الصافي</p><h4 class="text-xl font-black ${cDebit - cCredit >= 0 ? 'text-emerald-600':'text-rose-600'}">${(cDebit - cCredit).toFixed(2)} ${curr}</h4></div>
+                    </div>
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-100">
+                            <tr><th class="p-2">التاريخ</th><th class="p-2">النوع</th><th class="p-2">المبلغ</th><th class="p-2">البيان</th><th class="p-2 text-center no-print">إعادة إرسال</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${cV.map(v => `<tr>
+                                <td class="p-2">${v.date}</td>
+                                <td class="p-2">${v.type === 'debit' ? 'قبض (له)':'صرف (عليه)'}</td>
+                                <td class="p-2 font-bold">${v.amount} ${curr}</td>
+                                <td class="p-2 text-slate-500">${v.notes || '-'}</td>
+                                <td class="p-2 text-center no-print"><button onclick="resendVoucherMsg('${v.id}')" class="text-emerald-600 hover:text-emerald-800"><i class="fa-brands fa-whatsapp"></i></button></td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                `;
+            };
+
+            document.getElementById('allClientsReportTable').innerHTML = clientList.map(c => {
+                const cV = voucherList.filter(v => v.clientId === c.id);
+                let cDebit = 0, cCredit = 0;
+                cV.forEach(v => v.type === 'debit' ? cDebit += v.amount : cCredit += v.amount);
+                const net = cDebit - cCredit;
+                return `<tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-slate-800">${c.name}</td>
+                    <td class="p-3 text-slate-500">${c.phone}</td>
+                    <td class="p-3 text-emerald-600 font-semibold">${cDebit.toFixed(2)}</td>
+                    <td class="p-3 text-rose-600 font-semibold">${cCredit.toFixed(2)}</td>
+                    <td class="p-3 font-black ${net >= 0 ? 'text-emerald-700':'text-rose-700'}">${net.toFixed(2)} ${curr}</td>
+                </tr>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
